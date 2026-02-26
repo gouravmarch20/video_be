@@ -23,11 +23,20 @@ if (!fs.existsSync(uploadsDir)) {
 
 setupSignaling(io);
 
-connectDB().then(() => {
-  const PORT = process.env.PORT || 3000;
-  server.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+const PORT = process.env.PORT || 3000;
+
+if (process.env.MONGO_URI) {
+  connectDB().then(() => {
+    server.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  }).catch(err => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
   });
-}).catch(err => {
-  console.error('Failed to start server:', err);
-});
+} else {
+  console.warn('MONGO_URI not set, starting without database');
+  server.listen(PORT, () => {
+    console.log(`Server running on port ${PORT} (no database)`);
+  });
+}
