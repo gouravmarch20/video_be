@@ -12,6 +12,14 @@ const setupSignaling = (io) => {
       
       const meeting = activeMeetings.get(meetId);
       if (meeting) {
+        const existingParticipants = meeting.participants.map(p => ({
+          userId: p.userId,
+          userName: p.userName,
+          socketId: p.socketId
+        }));
+        
+        socket.emit('existing-participants', existingParticipants);
+        
         meeting.participants.push({ userId, userName, socketId: socket.id });
         socket.to(meetId).emit('user-joined', { userId, userName, socketId: socket.id });
       }
@@ -27,6 +35,10 @@ const setupSignaling = (io) => {
 
     socket.on('ice-candidate', ({ meetId, candidate, to }) => {
       socket.to(to).emit('ice-candidate', { candidate, from: socket.id });
+    });
+
+    socket.on('track-update', ({ meetId, hasAudio, hasVideo }) => {
+      socket.to(meetId).emit('track-update', { socketId: socket.id, hasAudio, hasVideo });
     });
 
     socket.on('leave-meeting', ({ meetId, userId }) => {
