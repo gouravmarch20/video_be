@@ -26,14 +26,18 @@ setupSignaling(io);
 const PORT = process.env.PORT || 3000;
 
 if (process.env.MONGO_URI) {
-  connectDB().then(() => {
-    server.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
+  connectDB()
+    .then(() => {
+      server.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+      });
+    })
+    .catch(err => {
+      console.error('MongoDB connection failed, starting without database');
+      server.listen(PORT, () => {
+        console.log(`Server running on port ${PORT} (no database)`);
+      });
     });
-  }).catch(err => {
-    console.error('Failed to start server:', err);
-    process.exit(1);
-  });
 } else {
   console.warn('MONGO_URI not set, starting without database');
   server.listen(PORT, () => {
